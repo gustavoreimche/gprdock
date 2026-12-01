@@ -1,18 +1,19 @@
 import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import {isWebApp} from './webApps.js';
 
 // Navegadores que mandam as notificações dos sites (e dos PWAs) em nome
 // próprio: o desktop-entry vem sempre o do navegador.
 const BROWSERS = /^(google-chrome|chromium|brave-browser|microsoft-edge)/;
+// Os PWAs que o Chrome instala: chrome-<id do app>-<perfil>.desktop.
+const PWA = /^chrome-[a-p]{32}-/;
 // Partes do endereço que não dizem qual é o app.
 const GENERIC = new Set(['www', 'web', 'app', 'apps', 'cloud', 'microsoft', 'office',
     'live', 'google', 'mail']);
 
 // Separa por app as notificações que os sites mandam pelo navegador.
 //
-// O navegador manda tudo em nome próprio ("Google Chrome", "Brave"), com o site na primeira linha do
+// O Chrome manda tudo como "Google Chrome", com o site na primeira linha do
 // texto. E o GNOME escolhe o app pelo processo de quem mandou, que é o
 // mesmo para o navegador e para todos os PWAs: cada aviso caía num deles
 // meio ao acaso, misturando WhatsApp, Teams e o Chrome. Aqui o aviso vai
@@ -86,7 +87,7 @@ export class WebNotifications {
 
         const appSystem = Shell.AppSystem.get_default();
         const apps = appSystem.get_installed()
-            .filter(info => isWebApp(info.get_id() ?? ''))
+            .filter(info => PWA.test(info.get_id() ?? ''))
             .filter(info => parts.some(part => info.get_name().toLowerCase().includes(part)))
             .map(info => appSystem.lookup_app(info.get_id()))
             .filter(Boolean);
