@@ -4,6 +4,7 @@ import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import {canTile, tileWindows} from './windowTiling.js';
 
 const SHOW_DELAY = 350;     // ms com o cursor parado no ícone
 const HIDE_DELAY = 220;     // ms para ir do ícone até a prévia sem ela sumir
@@ -12,7 +13,8 @@ const THUMB_HEIGHT = 130;
 const GAP = 6;
 
 // Miniaturas das janelas de um app, acima do ícone dele, quando há mais de
-// uma para escolher. Clicar numa traz a janela; o X fecha.
+// uma para escolher. Clicar numa traz a janela; o X fecha. Com 2 a 4, o
+// botão do fim abre todas lado a lado.
 export class WindowPreview {
     constructor(dock) {
         this._dock = dock;
@@ -122,6 +124,8 @@ export class WindowPreview {
         this._box.destroy_all_children();
         for (const window of windows)
             this._box.add_child(this._thumbnail(window));
+        if (canTile(windows))
+            this._box.add_child(this._tileButton(windows));
 
         const glass = this._dock.glass;
         this._glass.enabled = glass;
@@ -205,6 +209,34 @@ export class WindowPreview {
         button.connect('clicked', () => {
             this.hide();
             Main.activateWindow(window);
+        });
+        return button;
+    }
+
+    _tileButton(windows) {
+        const button = new St.Button({
+            style_class: 'gprdock-preview-item gprdock-preview-tile',
+            can_focus: true,
+            accessible_name: 'Abrir lado a lado',
+            child: new St.BoxLayout({
+                orientation: Clutter.Orientation.VERTICAL,
+                y_align: Clutter.ActorAlign.CENTER,
+                style_class: 'gprdock-preview-tile-box',
+                children: [
+                    new St.Icon({
+                        icon_name: 'view-dual-symbolic',
+                        x_align: Clutter.ActorAlign.CENTER,
+                    }),
+                    new St.Label({
+                        text: 'Lado a lado',
+                        x_align: Clutter.ActorAlign.CENTER,
+                    }),
+                ],
+            }),
+        });
+        button.connect('clicked', () => {
+            this.hide();
+            tileWindows(windows);
         });
         return button;
     }

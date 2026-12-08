@@ -184,7 +184,7 @@ export class Dock {
         this._widgets = new Map();
         this._appItems = new Map();
         this._layoutKey = null;
-        this._appSpread = new AppSpread();
+        this._appSpread = new AppSpread(this);
 
         // Faixa invisível de borda a borda: é ela que reserva o espaço na
         // tela, já que o dock flutuante não encosta em nenhuma borda. O dock

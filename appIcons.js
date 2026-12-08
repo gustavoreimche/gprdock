@@ -10,6 +10,7 @@ import {DashItemContainer} from 'resource:///org/gnome/shell/ui/dash.js';
 import {customGicon} from './iconLibrary.js';
 import {registerClass} from './registerClass.js';
 import {isIsolatedCopy, isSingleWindowWebApp, isWebApp} from './webApps.js';
+import {MAX_TILED, canTile, isTiled, tileWindows} from './windowTiling.js';
 
 const HOVER_SCALE = 1.12;
 const PRESS_SCALE = 0.94;
@@ -20,8 +21,6 @@ const BOUNCE_HEIGHT = 9;        // px lógicos
 const BOUNCE_TIME = 220;
 const BOUNCE_COUNT = 3;
 const ELSEWHERE_OPACITY = 110;    // ponto de "aberto em outro perfil"
-const MAX_TILED = 4;              // mais que isso, lado a lado fica apertado
-const TILE_SLACK = 48;            // px de folga ao conferir se já está arrumado
 
 const DockAppIcon = registerClass(
 class DockAppIcon extends AppDisplay.AppIcon {
@@ -57,6 +56,13 @@ class DockAppIcon extends AppDisplay.AppIcon {
         if (created && this._menu) {
             this._webApps.adoptMenu(this._menu);
             const id = this.app.get_id();
+            // Só aparece com 2 a 4 janelas aqui (ver o menu abrindo, abaixo).
+            this._tileItem = this._menu.addAction('Abrir lado a lado',
+                () => tileWindows(this.windows()));
+            this._menu.connect('open-state-changed', (_menu, open) => {
+                if (open)
+                    this._tileItem.visible = canTile(this.windows());
+            });
             this._menu.addAction('Trocar ícone…', () => this._webApps.chooseIcon(this.app));
             if (isWebApp(id)) {
                 this._menu.addAction('Duplicar com sessão isolada',
@@ -100,72 +106,6 @@ class DockAppIcon extends AppDisplay.AppIcon {
         const [latest] = [...windows].sort((a, b) => b.get_user_time() - a.get_user_time());
         if (latest)
             Main.activateWindow(latest);
-    }
-
-    // Onde cada janela fica, lado a lado na área útil do monitor: duas em
-    // metades, três em colunas, quatro em quadrantes.
-    _tileRects(windows, monitor) {
-        const area = windows[0].get_work_area_for_monitor(monitor);
-        const n = windows.length;
-        const cols = n === 4 ? 2 : n;
-        const rows = n === 4 ? 2 : 1;
-        const w = Math.floor(area.width / cols);
-        const h = Math.floor(area.height / rows);
-        return windows.map((_, i) => {
-            const col = i % cols;
-            const row = Math.floor(i / cols);
-            return {
-                x: area.x + col * w,
-                y: area.y + row * h,
-                // A última coluna e a última linha levam a sobra do arredondamento.
-                width: col === cols - 1 ? area.width - col * w : w,
-                height: row === rows - 1 ? area.height - row * h : h,
-            };
-        });
-    }
-
-    // Já estão arrumadas assim? Há apps (terminais) que só redimensionam em
-    // passos, por isso a folga.
-    _isTiled(windows, rects) {
-        return windows.every((window, i) => {
-            if (window.minimized)
-                return false;
-            const f = window.get_frame_rect();
-            const r = rects[i];
-            return Math.abs(f.x - r.x) <= TILE_SLACK && Math.abs(f.y - r.y) <= TILE_SLACK &&
-                Math.abs(f.width - r.width) <= TILE_SLACK &&
-                Math.abs(f.height - r.height) <= TILE_SLACK;
-        });
-    }
-
-    // Abre todas as janelas do app de uma vez, lado a lado, no monitor da
-    // usada por último, que termina em foco. Já arrumadas e em foco: o
-    // clique minimiza todas, como faz com um app de uma janela só.
-    _tile(windows, focused) {
-        const [latest] = [...windows].sort((a, b) => b.get_user_time() - a.get_user_time());
-        const monitor = latest.get_monitor();
-        const rects = this._tileRects(windows, monitor);
-        if (focused && this._isTiled(windows, rects)) {
-            windows.forEach(w => w.minimize());
-            return;
-        }
-        const time = global.get_current_time();
-        windows.forEach((window, i) => {
-            window.unminimize();
-            if (window.is_fullscreen())
-                window.unmake_fullscreen();
-            if (window.is_maximized())
-                window.unmaximize();
-            if (window.get_monitor() !== monitor)
-                window.move_to_monitor(monitor);
-            if (window.allows_move() && window.allows_resize()) {
-                const r = rects[i];
-                window.move_resize_frame(true, r.x, r.y, r.width, r.height);
-            }
-            if (window !== latest)
-                window.activate(time);
-        });
-        Main.activateWindow(latest, time);
     }
 
     // Apps de uma janela só: os apps web e os que não sabem abrir outra.
@@ -246,8 +186,10 @@ class DockAppIcon extends AppDisplay.AppIcon {
             // visão para escolher). Uma só: como no inteligente.
             if (windows.length > MAX_TILED)
                 this._appSpread.toggle(this.app, windows);
+            else if (windows.length > 1 && focused && isTiled(windows))
+                windows.forEach(w => w.minimize());
             else if (windows.length > 1)
-                this._tile(windows, focused);
+                tileWindows(windows);
             else if (focused)
                 windows[0]?.minimize();
             else

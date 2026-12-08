@@ -243,7 +243,9 @@ para cada conta cadastrada.
 
 O padrão é o modo inteligente: com várias janelas do app, abre a visão do
 Super só com elas, para escolher; com uma só, minimiza se está em foco e
-restaura se não está. Os pontos embaixo do ícone mostram quantas janelas o
+restaura se não está. Com 2 a 4 janelas, a visão traz acima do dock o botão
+"Abrir lado a lado", que abre todas juntas; o mesmo botão fica no fim da
+prévia (cursor parado no ícone) e no menu do clique direito do app. Os pontos embaixo do ícone mostram quantas janelas o
 app tem (até 4). Em Configurações › Ajustes dá para trocar por lado a lado
 (um clique abre todas as janelas do app juntas: duas em metades, três em
 colunas, quatro em quadrantes; clicar de novo minimiza todas), alternar,
