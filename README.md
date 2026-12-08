@@ -252,6 +252,24 @@ colunas, quatro em quadrantes; clicar de novo minimiza todas), alternar,
 lista de janelas, minimizar, fechar, nova janela ou só focar, separadamente
 para o clique e para o clique do meio.
 
+## Janelas lado a lado por comando (Actions Ring do OpenLogi)
+
+O dock oferece pelo D-Bus um comando que põe lado a lado, no monitor da
+janela em foco, as janelas do app dela (`app`) ou todas as janelas daquela
+área de trabalho no monitor (`monitor`, até 12). Serve para um slot "Rodar
+comando" do Actions Ring, um atalho de teclado ou um script:
+
+```
+gdbus call --session --dest org.gnome.Shell \
+  --object-path /io/github/gustavoreimche/gprdock/Windows \
+  --method io.github.gustavoreimche.gprdock.Windows.Tile app
+```
+
+No GNOME o anel do OpenLogi abre como janela comum e pegava o teclado: o
+atalho de um slot (copiar, colar...) ia para o anel e não para o app. O dock
+devolve o foco na hora à janela em que você estava; o anel continua
+respondendo ao mouse.
+
 ## Apps web (WhatsApp, Teams...)
 
 Um app web instalado pelo navegador só tem uma janela. Fixado em mais de um

@@ -5,6 +5,7 @@ import {AutoProfile} from './autoProfile.js';
 import {Dock} from './dock.js';
 import {LinkBridge} from './linkBridge.js';
 import {Profiles} from './profiles.js';
+import {WindowControl} from './windowControl.js';
 import {WorkspaceSync} from './workspaces.js';
 
 // O dock em si. Quem cria e destrói isto é o extension.js, que só carrega o
@@ -26,6 +27,7 @@ export class GprDock {
         this._autoProfile = new AutoProfile(this._settings, this._profiles);
         this._appWorkspaces = new AppWorkspaces(this._settings);
         this._links = new LinkBridge(this._appWorkspaces);
+        this._windowControl = new WindowControl();
 
         this._settings.connectObject('changed::bind-workspaces',
             () => this._syncWorkspaceBinding(), this);
@@ -71,6 +73,8 @@ export class GprDock {
         this._autoProfile = null;
         this._links?.destroy();
         this._links = null;
+        this._windowControl?.destroy();
+        this._windowControl = null;
         this._appWorkspaces?.destroy();
         this._appWorkspaces = null;
         this._docks?.forEach(dock => dock.destroy());

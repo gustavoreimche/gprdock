@@ -1,11 +1,12 @@
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-export const MAX_TILED = 4;       // mais que isso, lado a lado fica apertado
+export const MAX_TILED = 4;       // nos botões do dock; mais que isso fica apertado
+export const MAX_TILED_ANY = 12;  // pelo comando (todas as janelas do monitor)
 const TILE_SLACK = 48;            // px de folga ao conferir se já está arrumado
 
 // Dá para pôr estas janelas lado a lado?
-export function canTile(windows) {
-    return windows.length > 1 && windows.length <= MAX_TILED;
+export function canTile(windows, max = MAX_TILED) {
+    return windows.length > 1 && windows.length <= max;
 }
 
 // A janela usada por último.
@@ -13,32 +14,34 @@ function latestOf(windows) {
     return [...windows].sort((a, b) => b.get_user_time() - a.get_user_time())[0];
 }
 
-// Onde cada janela fica, lado a lado na área útil do monitor: duas em
-// metades, três em colunas, quatro em quadrantes.
+// Onde cada janela fica, lado a lado na área útil do monitor: até três em
+// colunas; mais que isso, em linhas (quatro em quadrantes, cinco em 3 + 2...),
+// cada linha dividida entre as janelas dela.
 function tileRects(windows, monitor) {
     const area = windows[0].get_work_area_for_monitor(monitor);
     const n = windows.length;
-    const cols = n === 4 ? 2 : n;
-    const rows = n === 4 ? 2 : 1;
-    const w = Math.floor(area.width / cols);
-    const h = Math.floor(area.height / rows);
-    return windows.map((_, i) => {
-        const col = i % cols;
-        const row = Math.floor(i / cols);
-        return {
-            x: area.x + col * w,
-            y: area.y + row * h,
-            // A última coluna e a última linha levam a sobra do arredondamento.
-            width: col === cols - 1 ? area.width - col * w : w,
-            height: row === rows - 1 ? area.height - row * h : h,
-        };
-    });
+    const rows = n <= 3 ? 1 : Math.ceil(n / Math.ceil(Math.sqrt(n)));
+    const rects = [];
+    let placed = 0;
+    for (let row = 0; row < rows; row++) {
+        // As linhas de cima levam a sobra: 5 janelas viram 3 + 2.
+        const count = Math.ceil((n - placed) / (rows - row));
+        const y = area.y + Math.floor(area.height * row / rows);
+        const height = area.y + Math.floor(area.height * (row + 1) / rows) - y;
+        for (let col = 0; col < count; col++) {
+            const x = area.x + Math.floor(area.width * col / count);
+            const width = area.x + Math.floor(area.width * (col + 1) / count) - x;
+            rects.push({x, y, width, height});
+        }
+        placed += count;
+    }
+    return rects;
 }
 
 // Já estão arrumadas assim? Há apps (terminais) que só redimensionam em
 // passos, por isso a folga.
 export function isTiled(windows) {
-    if (!canTile(windows))
+    if (!canTile(windows, MAX_TILED_ANY))
         return false;
     const rects = tileRects(windows, latestOf(windows).get_monitor());
     return windows.every((window, i) => {
@@ -53,12 +56,12 @@ export function isTiled(windows) {
 }
 
 // Abre todas as janelas de uma vez, lado a lado (na ordem em que vieram), no
-// monitor da usada por último, que termina em foco.
-export function tileWindows(windows) {
-    if (!canTile(windows))
+// monitor dado ou no da usada por último, que termina em foco.
+export function tileWindows(windows, monitor = null) {
+    if (!canTile(windows, MAX_TILED_ANY))
         return;
     const latest = latestOf(windows);
-    const monitor = latest.get_monitor();
+    monitor ??= latest.get_monitor();
     const rects = tileRects(windows, monitor);
     const time = global.get_current_time();
     windows.forEach((window, i) => {
