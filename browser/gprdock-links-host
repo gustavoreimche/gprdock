@@ -6,6 +6,7 @@ pela entrada (4 bytes com o tamanho, depois JSON), é repassada ao dock pelo
 D-Bus, e a resposta volta pela saída no mesmo formato.
 """
 import json
+import os
 import struct
 import subprocess
 import sys
@@ -31,7 +32,9 @@ def main():
         if message.get('action') == 'settle':
             reply = {'ok': call('Settle', 't', str(int(message.get('window', 0))))}
         else:
-            reply = json.loads(call('Query'))
+            # O pai deste programa é o navegador: o dock precisa saber qual é
+            # quando o link vem de um app que não é ele.
+            reply = json.loads(call('QueryFrom', 't', str(os.getppid())))
     except Exception as error:  # o dock não está no ar: a extensão não faz nada
         reply = {'origin': None, 'error': str(error)}
     data = json.dumps(reply).encode()

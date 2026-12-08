@@ -6,6 +6,8 @@ import St from 'gi://St';
 import * as AppDisplay from 'resource:///org/gnome/shell/ui/appDisplay.js';
 import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import {readRules, writeRule} from './appWorkspaces.js';
 import {DashItemContainer} from 'resource:///org/gnome/shell/ui/dash.js';
 import {customGicon} from './iconLibrary.js';
 import {registerClass} from './registerClass.js';
@@ -59,9 +61,13 @@ class DockAppIcon extends AppDisplay.AppIcon {
             // Só aparece com 2 a 4 janelas aqui (ver o menu abrindo, abaixo).
             this._tileItem = this._menu.addAction('Abrir lado a lado',
                 () => tileWindows(this.windows()));
+            this._pinItem = new PopupMenu.PopupSubMenuMenuItem('Abrir sempre em');
+            this._menu.addMenuItem(this._pinItem);
             this._menu.connect('open-state-changed', (_menu, open) => {
-                if (open)
+                if (open) {
                     this._tileItem.visible = canTile(this.windows());
+                    this._fillPinMenu();
+                }
             });
             this._menu.addAction('Trocar ícone…', () => this._webApps.chooseIcon(this.app));
             if (isWebApp(id)) {
@@ -73,6 +79,28 @@ class DockAppIcon extends AppDisplay.AppIcon {
             }
         }
         return result;
+    }
+
+    // "Abrir sempre em": prende o app (e o que ele abrir) a um perfil, ou
+    // solta. Ver appWorkspaces.js.
+    _fillPinMenu() {
+        const id = this.app.get_id();
+        let profiles = [];
+        try {
+            profiles = JSON.parse(this._settings.get_string('profiles'));
+        } catch {}
+        const current = readRules(this._settings)[id] ?? null;
+        const menu = this._pinItem.menu;
+        menu.removeAll();
+        const add = (label, profileId) => {
+            const item = menu.addAction(label, () => writeRule(this._settings, id, profileId));
+            item.setOrnament(profileId === current
+                ? PopupMenu.Ornament.CHECK : PopupMenu.Ornament.NONE);
+        };
+        add('Qualquer área de trabalho', null);
+        profiles.forEach((profile, index) => add(`${index + 1}. ${profile.name}`, profile.id));
+        const chosen = profiles.find(p => p.id === current);
+        this._pinItem.label.text = chosen ? `Abrir sempre em: ${chosen.name}` : 'Abrir sempre em';
     }
 
     // O ícone não é alvo de soltura (isso é com o dock) nem some ao ser

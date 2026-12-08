@@ -1,0 +1,13 @@
+#!/bin/sh
+# Antes do xdg-open de verdade, avisa o gprdock de que processo o link sai.
+# Se ele foi aberto por um app preso a um perfil ("Abrir sempre em"), a aba
+# vai para a área de trabalho daquele perfil, mesmo que o link venha de algo
+# em segundo plano (um agente num terminal do app, por exemplo).
+#
+# Para valer, este arquivo tem de vir antes de /usr/bin/xdg-open no PATH:
+# o browser/install.sh o liga em ~/.local/bin. Sem o dock no ar, nada muda.
+if [ -n "$GIO_LAUNCHED_DESKTOP_FILE$CHROME_DESKTOP" ]; then
+    timeout 1 busctl --user call org.gnome.Shell /io/github/gustavoreimche/gprdock \
+        io.github.gustavoreimche.gprdock.Links Opening t "$$" >/dev/null 2>&1
+fi
+exec /usr/bin/xdg-open "$@"

@@ -10,6 +10,8 @@ const PATH = '/io/github/gustavoreimche/gprdock';
 const INTERFACE = `<node>
   <interface name="io.github.gustavoreimche.gprdock.Links">
     <method name="Query"><arg type="s" direction="out"/></method>
+    <method name="QueryFrom"><arg type="t" direction="in"/><arg type="s" direction="out"/></method>
+    <method name="Opening"><arg type="t" direction="in"/><arg type="b" direction="out"/></method>
     <method name="Settle"><arg type="t" direction="in"/><arg type="b" direction="out"/></method>
   </interface>
 </node>`;
@@ -27,9 +29,13 @@ const now = () => GLib.get_monotonic_time() / 1000;
 // pergunta aqui de que área de trabalho o clique partiu e que janelas do
 // navegador há nela (Query), e pede a volta para lá, com uma dessas janelas
 // na frente (Settle).
+//
+// Vale também para os apps presos a um perfil (appWorkspaces.js): um link
+// clicado neles vai para a área de trabalho do perfil do app.
 export class LinkBridge {
-    constructor() {
-        this._focus = null;         // {webApp, pid, workspace} da janela em foco
+    constructor(appWorkspaces) {
+        this._appWorkspaces = appWorkspaces;
+        this._focus = null;         // {webApp, pinned, pid, workspace} da janela em foco
         this._previous = null;      // o mesmo, da que estava em foco antes
         this._changedAt = 0;
         this._origin = null;        // {workspace, at} da última pergunta
@@ -51,12 +57,16 @@ export class LinkBridge {
         if (!window || window.get_id() === this._focus?.id)
             return;
         const app = Shell.WindowTracker.get_default().get_window_app(window);
+        const appId = app?.get_id() ?? '';
+        // Preso a um perfil: o clique "parte" da área de trabalho do perfil.
+        const pinned = this._appWorkspaces?.workspaceFor(appId) ?? -1;
         this._previous = this._focus;
         this._focus = {
             id: window.get_id(),
-            webApp: isWebApp(app?.get_id() ?? ''),
+            webApp: isWebApp(appId),
+            pinned: pinned >= 0,
             pid: window.get_pid(),
-            workspace: window.get_workspace()?.index() ?? -1,
+            workspace: pinned >= 0 ? pinned : window.get_workspace()?.index() ?? -1,
         };
         this._changedAt = now();
     }
@@ -64,16 +74,52 @@ export class LinkBridge {
     // De onde partiu o clique: o app web em foco ou, se o navegador acabou
     // de tomar o foco, o que estava em foco até então.
     _clickedFrom() {
-        if (this._focus?.webApp)
+        // Um app preso acabou de anunciar um link (browser/xdg-open): vale
+        // mais que o foco, porque pode ter vindo de algo em segundo plano.
+        const opening = this._appWorkspaces?.openingWorkspace ?? -1;
+        if (opening >= 0)
+            return {id: null, webApp: false, pinned: true, pid: 0, workspace: opening};
+        const origin = record => record?.webApp || record?.pinned;
+        if (origin(this._focus))
             return this._focus;
-        if (this._previous?.webApp && now() - this._changedAt < CLICK_TIME)
+        if (origin(this._previous) && now() - this._changedAt < CLICK_TIME)
             return this._previous;
         return null;
     }
 
+    // O processo do navegador que tem janelas: o próprio pid ou um dos
+    // ancestrais dele (o programa auxiliar da extensão é filho do navegador).
+    _browserPid(pid) {
+        const pids = new Set(global.get_window_actors().map(a => a.meta_window.get_pid()));
+        for (let i = 0; i < 6 && pid > 1; i++) {
+            if (pids.has(pid))
+                return pid;
+            try {
+                const [, stat] = GLib.file_get_contents(`/proc/${pid}/stat`);
+                pid = Number(new TextDecoder().decode(stat).split(') ')[1].split(' ')[1]);
+            } catch {
+                return 0;
+            }
+        }
+        return 0;
+    }
+
     Query() {
+        return this.QueryFrom(0);
+    }
+
+    // pid: o processo que vai abrir um link (ver browser/xdg-open).
+    Opening(pid) {
+        return this._appWorkspaces?.opening(Number(pid)) ?? false;
+    }
+
+    // helper: pid do programa auxiliar da extensão (ou do pai dele); serve
+    // para saber de que navegador é a aba quando o clique partiu de um app
+    // que não é o navegador.
+    QueryFrom(helper) {
         const from = this._clickedFrom();
-        if (!from || from.workspace < 0) {
+        const browser = from?.webApp ? from.pid : this._browserPid(Number(helper));
+        if (!from || from.workspace < 0 || !browser) {
             this._origin = null;
             return JSON.stringify({origin: null});
         }
@@ -83,7 +129,7 @@ export class LinkBridge {
         // Janelas do mesmo navegador (o processo é um só) naquela área de
         // trabalho, fora os apps web; a usada por último primeiro.
         const windows = global.get_window_actors().map(actor => actor.meta_window)
-            .filter(w => w.get_pid() === from.pid && !w.skip_taskbar &&
+            .filter(w => w.get_pid() === browser && !w.skip_taskbar &&
                 w.get_window_type() === Meta.WindowType.NORMAL &&
                 workspace && w.located_on_workspace(workspace) &&
                 !isWebApp(tracker.get_window_app(w)?.get_id() ?? ''))

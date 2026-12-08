@@ -277,6 +277,27 @@ Com "um perfil por área de trabalho" ligado (padrão), a extensão desliga as
 apagam as áreas vazias e os perfis mudariam de número. Os valores anteriores
 ficam guardados e voltam quando a extensão é desligada.
 
+### App preso a um perfil
+
+Clique direito num app › "Abrir sempre em" › um perfil. As janelas do app
+passam a abrir na área de trabalho desse perfil, e também as de tudo o que
+ele abrir: terminais, outros apps, um navegador que ele inicie. O dock
+reconhece esses processos pelo ambiente que herdam do app
+(`GIO_LAUNCHED_DESKTOP_FILE`, ou `CHROME_DESKTOP` nos apps Electron), mesmo
+os que se desligam dele. Um navegador aberto assim só leva a primeira janela:
+as seguintes são do navegador de todo mundo.
+
+Links que o app abre no navegador já aberto não criam janela: com a extensão
+do navegador instalada (ver "Links de apps web"), a aba vai para uma janela
+do navegador na área do app, ou para uma janela nova lá. Vale para o link
+clicado com o app em foco e também para o aberto em segundo plano por algo
+que o app rodou (um agente num terminal dele, por exemplo): o
+`browser/install.sh` liga em `~/.local/bin` um `xdg-open` que avisa o dock de
+que processo o link saiu antes de chamar o de verdade. Para isso,
+`~/.local/bin` precisa vir antes de `/usr/bin` no `PATH`.
+
+As regras ficam na chave `app-workspaces` (id do app para id do perfil).
+
 ## Troca automática de perfil
 
 Em Configurações › Ajustes, cada regra muda o perfil no momento em que a

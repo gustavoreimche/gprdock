@@ -126,6 +126,10 @@
       <default>'{}'</default>
       <summary>Ícones trocados pelo usuário, em JSON: id do app para o caminho de uma imagem ou o nome de um ícone do tema</summary>
     </key>
+    <key name="app-workspaces" type="s">
+      <default>'{}'</default>
+      <summary>Apps presos a um perfil, em JSON: id do app para o id do perfil. As janelas do app, e as que ele abrir, vão para a área de trabalho desse perfil</summary>
+    </key>
     <key name="prefs-page" type="s">
       <default>''</default>
       <summary>Página em que a tela de configurações deve abrir na próxima vez</summary>

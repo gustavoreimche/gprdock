@@ -27,6 +27,14 @@ JSON
 done
 [ "$found" = 1 ] || { echo "Nenhum navegador da família do Chrome encontrado em $CONFIG." >&2; exit 1; }
 
+# Links abertos por apps presos a um perfil, mesmo em segundo plano: um
+# xdg-open que avisa o dock antes (só se ~/.local/bin vier antes no PATH).
+BIN="$HOME/.local/bin"
+if [ -d "$BIN" ] && { [ ! -e "$BIN/xdg-open" ] || [ -L "$BIN/xdg-open" ]; }; then
+    ln -sfn "$HERE/xdg-open" "$BIN/xdg-open"
+    echo "xdg-open do gprdock ligado em $BIN"
+fi
+
 cat <<TEXT
 
 Falta carregar a extensão, em cada usuário do navegador que tiver apps web:
