@@ -502,14 +502,22 @@ export class Dock {
             can_focus: true,
         });
         button.connect('clicked', () => {
+            // Ctrl+clique, como nos widgets: o menu.
+            const event = Clutter.get_current_event();
+            if (event && (event.get_state() & Clutter.ModifierType.CONTROL_MASK) !== 0) {
+                this.openDockMenu();
+                return;
+            }
             if (Main.overview.visible && Main.overview.dash.showAppsButton.checked)
                 Main.overview.hide();
             else
                 Main.overview.showApps();
         });
-        // Clique direito abre o menu do dock: perfis e configurações.
+        // Clique direito (ou do meio, como nos widgets) abre o menu do dock:
+        // perfis e configurações.
         button.connect('button-press-event', (_actor, event) => {
-            if (event.get_button() !== Clutter.BUTTON_SECONDARY)
+            const button = event.get_button();
+            if (button !== Clutter.BUTTON_SECONDARY && button !== Clutter.BUTTON_MIDDLE)
                 return Clutter.EVENT_PROPAGATE;
             this.openDockMenu();
             return Clutter.EVENT_STOP;
@@ -1166,7 +1174,7 @@ export class Dock {
             if (!own || menu === this._menu)
                 widget.onClick();
         } else if (button === Clutter.BUTTON_PRIMARY) {
-            widget.onMiddleClick();
+            widget.onPrimaryClick();
         }
     }
 

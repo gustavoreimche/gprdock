@@ -75,7 +75,7 @@ echo "Atualizado às $(date +%H:%M)"   # demais linhas: o painel do clique
 | `command` | um dos três | Em vez de um arquivo: uma lista (`["uptime", "-p"]`) ou um texto, que roda no `bash`. |
 | `module` | um dos três | Arquivo `.js` (ver "Widget de módulo"). |
 | `interval` | não | Segundos entre uma execução e outra. Padrão 60, mínimo 1. |
-| `click`, `middleClick` | não | O que o clique direito (`click`) e o esquerdo (`middleClick`) fazem (ver "Ações"). O padrão do direito é abrir o painel; o esquerdo, sem ação, não faz nada. |
+| `click`, `middleClick` | não | O que o clique direito (`click`) e o esquerdo (`middleClick`) fazem (ver "Ações"). O padrão do direito é abrir o painel; o esquerdo, sem ação, faz o mesmo que o direito. |
 | `wmClasses` | não | Classes de janela de um app que este widget representa: com o widget no perfil, o ícone do app aberto não aparece em dobro. |
 
 O script roda com a pasta do widget como diretório atual e recebe:
@@ -207,7 +207,7 @@ funções da classe passam a ser as do widget: dentro delas, `this` é o widget.
 |---|---|
 | `setup()` | Uma vez, ao carregar. |
 | `onClick()` | Clique direito. Sem ela, abre o painel. |
-| `onMiddleClick()` | Clique esquerdo: abre o programa ou a página do widget. Sem ela, não faz nada. Devolva `true` se fez algo. |
+| `onMiddleClick()` | Clique esquerdo: abre o programa ou a página do widget. Devolva `true` se fez algo; `false` faz o clique cair no `onClick()`. Sem ela, o esquerdo faz o mesmo que o direito. |
 | `onSecondaryClick()` | Clique do meio ou Ctrl+clique. Sem ela, abre o menu do dock para o widget. |
 | `onDestroy()` | Ao remover, recarregar ou desligar o dock. Desfaça aqui o que conectou. |
 | `build(size)`, `refresh()` | Só para quem desenha o próprio tile (veja `widgets/base.js`). |

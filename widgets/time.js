@@ -1,5 +1,6 @@
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {Widget} from './base.js';
 import {registerClass} from '../registerClass.js';
@@ -165,13 +166,16 @@ class StopwatchWidget extends Widget {
         this.refresh();
     }
 
-    onSecondaryClick() {
-        if (this._ticker)
-            this.cancelTimer(this._ticker);
-        this._ticker = 0;
-        this._elapsed = 0;
-        this._startedAt = null;
-        this.refresh();
+    buildMenu(menu) {
+        menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        menu.addAction('Zerar', () => {
+            if (this._ticker)
+                this.cancelTimer(this._ticker);
+            this._ticker = 0;
+            this._elapsed = 0;
+            this._startedAt = null;
+            this.refresh();
+        });
     }
 });
 
@@ -240,10 +244,13 @@ class TimerWidget extends Widget {
         this.refresh();
     }
 
-    onSecondaryClick() {
-        this._stop();
-        this._remaining = this._duration();
-        this.refresh();
+    buildMenu(menu) {
+        menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        menu.addAction('Zerar', () => {
+            this._stop();
+            this._remaining = this._duration();
+            this.refresh();
+        });
     }
 
     onDestroy() {

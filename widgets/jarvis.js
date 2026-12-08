@@ -23,7 +23,7 @@ const BUSY = new Set(['listening', 'thinking', 'speaking']);
 
 // Estado ao vivo do Jarvis (assistente de voz local), pelo WebSocket dele.
 // Clique direito: começa a ouvir, ou interrompe se ele estiver ouvindo/pensando/
-// falando. Clique do meio: abre o painel web.
+// falando. Clique esquerdo: abre o painel web.
 export const JarvisWidget = registerClass(
 class JarvisWidget extends Widget {
     onMiddleClick() {
@@ -168,10 +168,6 @@ class JarvisWidget extends Widget {
         // Mesmo comando do painel do Jarvis: ouvir, ou interromper.
         this._socket?.send_text(JSON.stringify(
             {type: BUSY.has(this._state) ? 'cancel' : 'listen'}));
-    }
-
-    onSecondaryClick() {
-        this.openUri(this._url);
     }
 
     onDestroy() {

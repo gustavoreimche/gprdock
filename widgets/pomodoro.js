@@ -1,5 +1,6 @@
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {Widget} from './base.js';
 import {registerClass} from '../registerClass.js';
@@ -13,7 +14,7 @@ const PHASES = {
 const now = () => Math.floor(Date.now() / 1000);
 const today = () => new Date().toLocaleDateString('sv-SE');
 
-// Clique direito inicia ou pausa; clique do meio zera e volta ao foco.
+// Clique inicia ou pausa; o menu do clique do meio zera e volta ao foco.
 export const PomodoroWidget = registerClass(
 class PomodoroWidget extends Widget {
     setup() {
@@ -158,9 +159,12 @@ class PomodoroWidget extends Widget {
         this.refresh();
     }
 
-    onSecondaryClick() {
-        this._setPhase('focus');
-        this.refresh();
+    buildMenu(menu) {
+        menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        menu.addAction('Zerar e voltar ao foco', () => {
+            this._setPhase('focus');
+            this.refresh();
+        });
     }
 
     onDestroy() {

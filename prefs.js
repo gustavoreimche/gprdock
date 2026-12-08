@@ -1180,6 +1180,7 @@ class SettingsPage {
 
         const actions = [
             ['smart', 'Inteligente: várias janelas, escolher; uma só, minimizar'],
+            ['tile', 'Lado a lado: abrir todas as janelas do app juntas'],
             ['cycle', 'Alternar entre as janelas'],
             ['menu', 'Mostrar a lista de janelas'],
             ['overview', 'Expandir as janelas do app (como o Super)'],

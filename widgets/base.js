@@ -34,6 +34,8 @@ const PULSING = ['gprdock-state-alert', 'gprdock-ai-attention', 'gprdock-state-w
 // Ciclo de vida para as subclasses: setup() (uma vez), build()/refresh() (a
 // cada troca de forma), onClick() (clique direito), onMiddleClick() (clique
 // esquerdo), onSecondaryClick() (clique do meio ou Ctrl+clique), onDestroy().
+// Sem programa ou página para abrir (onMiddleClick devolve false), o clique
+// esquerdo faz a ação do direito: nenhum clique fica sem resposta.
 export const Widget = registerClass(
 class Widget extends St.Button {
     _init(dock, name) {
@@ -65,7 +67,7 @@ class Widget extends St.Button {
             if (event && (event.get_state() & Clutter.ModifierType.CONTROL_MASK) !== 0)
                 this.onSecondaryClick();
             else
-                this.onMiddleClick();
+                this.onPrimaryClick();
         });
         // Com o cursor em cima o widget sobe um pouco.
         this.track_hover = true;
@@ -345,6 +347,14 @@ class Widget extends St.Button {
     // Devolve verdadeiro se abriu alguma coisa.
     onMiddleClick() {
         return false;
+    }
+
+    // O clique esquerdo: abre o programa ou a página; sem um, faz a ação do
+    // direito. Só um false explícito cai na ação: um módulo de widget
+    // personalizado que não devolve nada não ganha duas ações num clique.
+    onPrimaryClick() {
+        if (this.onMiddleClick() === false)
+            this.onClick();
     }
 
     // ---------- Utilidades ----------

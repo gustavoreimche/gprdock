@@ -480,19 +480,17 @@ class StreamWatch {
     }
 }
 
-// Por onde o som sai: o painel troca entre caixa, fone, HDMI e Bluetooth.
-// Clique (esquerdo) silencia.
+// Por onde o som sai. Igual ao microfone: o clique direito silencia, o
+// esquerdo abre as configurações de som e a saída (caixa, fone, HDMI,
+// Bluetooth) se escolhe no menu do clique do meio.
 export const AudioWidget = registerClass(
 class AudioWidget extends Widget {
     setup() {
         this._control = Volume.getMixerControl();
         this._watch = new StreamWatch(() => this.refresh());
-        this.createPanel();
         this._control.connectObject(
             'state-changed', () => this._sync(),
-            'default-sink-changed', () => this._sync(),
-            'stream-added', () => this.refresh(),
-            'stream-removed', () => this.refresh(), this);
+            'default-sink-changed', () => this._sync(), this);
         this._sync();
     }
 
@@ -501,9 +499,12 @@ class AudioWidget extends Widget {
     }
 
     onMiddleClick() {
+        return this.launchApp('gnome-sound-panel.desktop');
+    }
+
+    onClick() {
         const stream = this._watch.stream;
         stream?.change_is_muted(!stream.is_muted);
-        return Boolean(stream);
     }
 
     refresh() {
@@ -520,25 +521,19 @@ class AudioWidget extends Widget {
             value: stream ? streamName(stream) : 'Sem saída',
             short: !stream ? '—' : stream.is_muted ? 'mudo' : `${percent}%`,
         });
+    }
 
-        const panel = this._panel;
-        if (!panel)
-            return;
-        panel.removeAll();
-        title(panel, 'Saída de som');
+    buildMenu(menu) {
         const sinks = this._control.get_sinks();
         if (sinks.length === 0)
-            note(panel, 'Nenhuma saída de som');
+            return;
+        menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem('Saída'));
         for (const sink of sinks) {
             const item = new PopupMenu.PopupMenuItem(streamName(sink));
-            item.setOrnament(sink === stream ? PopupMenu.Ornament.DOT : PopupMenu.Ornament.NONE);
+            item.setOrnament(sink === this._watch.stream
+                ? PopupMenu.Ornament.DOT : PopupMenu.Ornament.NONE);
             item.connect('activate', () => this._control.set_default_sink(sink));
-            panel.addMenuItem(item);
-        }
-        if (stream) {
-            panel.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-            panel.addAction(stream.is_muted ? 'Ligar o som' : 'Silenciar',
-                () => stream.change_is_muted(!stream.is_muted));
+            menu.addMenuItem(item);
         }
     }
 
@@ -548,8 +543,9 @@ class AudioWidget extends Widget {
     }
 });
 
-// O microfone: um clique direito liga e desliga. A entrada em uso se escolhe pelo
-// clique do meio.
+// O microfone: o clique direito liga e desliga, o esquerdo abre as
+// configurações de som e a entrada em uso se escolhe no menu do clique do
+// meio.
 export const MicWidget = registerClass(
 class MicWidget extends Widget {
     setup() {
@@ -563,6 +559,10 @@ class MicWidget extends Widget {
 
     _sync() {
         this._watch.set(this._control.get_default_source());
+    }
+
+    onMiddleClick() {
+        return this.launchApp('gnome-sound-panel.desktop');
     }
 
     onClick() {

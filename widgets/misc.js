@@ -152,7 +152,7 @@ class NoteWidget extends Widget {
     }
 });
 
-// Copos de água do dia. Clique direito soma um; clique do meio tira um.
+// Copos de água do dia. Clique soma um; o menu do clique do meio tira um.
 export const WaterWidget = registerClass(
 class WaterWidget extends Widget {
     setup() {
@@ -193,8 +193,9 @@ class WaterWidget extends Widget {
         this._set(this._count() + 1);
     }
 
-    onSecondaryClick() {
-        this._set(this._count() - 1);
+    buildMenu(menu) {
+        menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        menu.addAction('Tirar um copo', () => this._set(this._count() - 1));
     }
 
     onDestroy() {

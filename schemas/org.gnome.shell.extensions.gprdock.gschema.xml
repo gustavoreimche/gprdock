@@ -87,6 +87,7 @@
     <key name="click-action" type="s">
       <choices>
         <choice value="smart"/>
+        <choice value="tile"/>
         <choice value="cycle"/>
         <choice value="menu"/>
         <choice value="minimize"/>
@@ -101,6 +102,7 @@
     <key name="middle-click-action" type="s">
       <choices>
         <choice value="smart"/>
+        <choice value="tile"/>
         <choice value="cycle"/>
         <choice value="menu"/>
         <choice value="minimize"/>
