@@ -1,5 +1,6 @@
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {AppMonitors} from './appMonitors.js';
 import {AppWorkspaces} from './appWorkspaces.js';
 import {AutoProfile} from './autoProfile.js';
 import {Dock} from './dock.js';
@@ -28,6 +29,7 @@ export class GprDock {
         this._appWorkspaces = new AppWorkspaces(this._settings);
         this._links = new LinkBridge(this._appWorkspaces);
         this._windowControl = new WindowControl();
+        this._appMonitors = new AppMonitors(this._settings);
 
         this._settings.connectObject('changed::bind-workspaces',
             () => this._syncWorkspaceBinding(), this);
@@ -75,6 +77,8 @@ export class GprDock {
         this._links = null;
         this._windowControl?.destroy();
         this._windowControl = null;
+        this._appMonitors?.destroy();
+        this._appMonitors = null;
         this._appWorkspaces?.destroy();
         this._appWorkspaces = null;
         this._docks?.forEach(dock => dock.destroy());

@@ -254,9 +254,12 @@ para o clique e para o clique do meio.
 
 ## Janelas lado a lado por comando (Actions Ring do OpenLogi)
 
-O dock oferece pelo D-Bus um comando que põe lado a lado, no monitor da
-janela em foco, as janelas do app dela (`app`) ou todas as janelas daquela
-área de trabalho no monitor (`monitor`, até 12). Serve para um slot "Rodar
+O dock oferece pelo D-Bus um comando que põe lado a lado, no monitor em que
+está o cursor, as janelas do app em foco (`app`; se ali não houver duas,
+todas as do app vêm para esse monitor) ou todas as janelas daquela área de
+trabalho no monitor (`monitor`, até 12). A divisão segue a proporção do
+monitor: num ultrawide quatro janelas viram quatro colunas, num 16:10 viram
+quadrantes. Serve para um slot "Rodar
 comando" do Actions Ring, um atalho de teclado ou um script:
 
 ```
@@ -265,10 +268,19 @@ gdbus call --session --dest org.gnome.Shell \
   --method io.github.gustavoreimche.gprdock.Windows.Tile app
 ```
 
-No GNOME o anel do OpenLogi abre como janela comum e pegava o teclado: o
-atalho de um slot (copiar, colar...) ia para o anel e não para o app. O dock
-devolve o foco na hora à janela em que você estava; o anel continua
-respondendo ao mouse.
+No Wayland do GNOME o anel do OpenLogi abre como janela comum e pega o
+teclado: o campo em edição perde o foco e o atalho de um slot (copiar,
+colar...) vai para o anel e não para o app. O jeito é rodar o OpenLogi pelo
+X11 (XWayland), em que o anel abre sem foco:
+
+```
+# ~/.config/systemd/user/openlogi-agent.service.d/x11-overlay.conf
+[Service]
+UnsetEnvironment=WAYLAND_DISPLAY
+```
+
+Se ainda assim o anel pegar o foco, o dock o devolve na hora à janela em que
+você estava.
 
 ## Apps web (WhatsApp, Teams...)
 

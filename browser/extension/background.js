@@ -51,7 +51,9 @@ async function place(tab) {
 
     // O dock conhece as janelas daquele perfil, mas não sabe dizer qual é
     // qual para o navegador (nem de que usuário dele são). Então ele traz
-    // uma para a frente, e a que o navegador vir ganhar o foco é ela.
+    // uma para a frente, e a que o navegador vir ganhar o foco é ela. Se for
+    // a própria janela em que a aba caiu ('unknown': o dock não sabia onde
+    // ela caiu), a aba já está no lugar.
     const away = reply.landed === 'away' ? from.id : null;
     for (const there of reply.windows) {
         await ask({action: 'settle', window: there.id});

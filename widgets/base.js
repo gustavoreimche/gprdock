@@ -309,8 +309,13 @@ class Widget extends St.Button {
         this._shown = text;
         t.value.text = text;
         t.value.visible = text !== '' && (t.wide || !hasRing);
-        if (changed && this.get_stage())
-            this._animateValue(t.wide || !hasRing ? t.value : t.ringLabel);
+        const label = t.wide || !hasRing ? t.value : t.ringLabel;
+        if (changed && this.get_stage()) {
+            this._animateValue(label);
+        } else if (!label.get_transition('opacity')) {
+            label.opacity = 255;
+            label.translation_y = 0;
+        }
         t.caption.text = v.caption ?? '';
         t.caption.visible = t.wide && Boolean(v.caption);
 
@@ -331,6 +336,13 @@ class Widget extends St.Button {
             opacity: 255,
             duration: VALUE_TIME,
             mode: Clutter.AnimationMode.EASE_OUT_CUBIC,
+            // Interrompida (o tile refeito, o dock escondido no meio), a
+            // animação deixava o texto parado meio apagado, com cara de
+            // desabilitado: termine como terminar, o texto fica inteiro.
+            onStopped: () => {
+                label.opacity = 255;
+                label.translation_y = 0;
+            },
         });
     }
 

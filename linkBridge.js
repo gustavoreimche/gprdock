@@ -138,8 +138,16 @@ export class LinkBridge {
         // Onde a aba caiu, pelo foco (o navegador traz para a frente a
         // janela que a recebeu): 'here', numa janela desta área de trabalho;
         // 'away', em outra; 'app', o foco ainda não saiu do app web.
-        const landed = this._focus === from ? 'app'
-            : windows.some(w => w.id === this._focus?.id) ? 'here' : 'away';
+        // 'unknown': o link veio de um app preso pelo xdg-open, e no Wayland o
+        // navegador não ganha o foco ao abrir um link de outro app; o foco
+        // não diz nada. Sem isso, a janela que recebeu a aba (já no lugar)
+        // era tida como "a de fora", e toda aba virava uma janela nova.
+        const focusIsBrowser = this._focus && global.get_window_actors()
+            .some(a => a.meta_window.get_id() === this._focus.id &&
+                a.meta_window.get_pid() === browser);
+        const landed = from.id === null && !focusIsBrowser ? 'unknown'
+            : this._focus === from ? 'app'
+                : windows.some(w => w.id === this._focus?.id) ? 'here' : 'away';
         return JSON.stringify({origin: from.workspace, landed, windows});
     }
 

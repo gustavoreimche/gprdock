@@ -7,12 +7,13 @@ import * as AppDisplay from 'resource:///org/gnome/shell/ui/appDisplay.js';
 import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import {listMonitors, readMonitorRules, writeMonitorRule} from './appMonitors.js';
 import {readRules, writeRule} from './appWorkspaces.js';
 import {DashItemContainer} from 'resource:///org/gnome/shell/ui/dash.js';
 import {customGicon} from './iconLibrary.js';
 import {registerClass} from './registerClass.js';
 import {isIsolatedCopy, isSingleWindowWebApp, isWebApp} from './webApps.js';
-import {MAX_TILED, canTile, isTiled, tileWindows} from './windowTiling.js';
+import {MAX_TILED, canTile, isTiled, tileWindows, toggleTile} from './windowTiling.js';
 
 const HOVER_SCALE = 1.12;
 const PRESS_SCALE = 0.94;
@@ -60,7 +61,7 @@ class DockAppIcon extends AppDisplay.AppIcon {
             const id = this.app.get_id();
             // Só aparece com 2 a 4 janelas aqui (ver o menu abrindo, abaixo).
             this._tileItem = this._menu.addAction('Abrir lado a lado',
-                () => tileWindows(this.windows()));
+                () => toggleTile(this.windows()));
             this._pinItem = new PopupMenu.PopupSubMenuMenuItem('Abrir sempre em');
             this._menu.addMenuItem(this._pinItem);
             this._menu.connect('open-state-changed', (_menu, open) => {
@@ -77,12 +78,23 @@ class DockAppIcon extends AppDisplay.AppIcon {
                 this._menu.addAction('Apagar esta cópia e a sessão dela',
                     () => this._webApps.remove(this.app));
             }
+            // "Sair" sempre por último: o que o dock acrescenta entra acima
+            // dele (e do separador que o antecede).
+            const quit = this._menu._quitItem;
+            if (quit) {
+                const items = this._menu._getMenuItems();
+                const above = items[items.indexOf(quit) - 1];
+                if (above instanceof PopupMenu.PopupSeparatorMenuItem)
+                    this._menu.moveMenuItem(above, items.length - 1);
+                this._menu.moveMenuItem(quit, items.length - 1);
+            }
         }
         return result;
     }
 
     // "Abrir sempre em": prende o app (e o que ele abrir) a um perfil, ou
-    // solta. Ver appWorkspaces.js.
+    // solta (ver appWorkspaces.js), e escolhe o monitor das janelas novas
+    // dele (ver appMonitors.js).
     _fillPinMenu() {
         const id = this.app.get_id();
         let profiles = [];
@@ -100,7 +112,31 @@ class DockAppIcon extends AppDisplay.AppIcon {
         add('Qualquer área de trabalho', null);
         profiles.forEach((profile, index) => add(`${index + 1}. ${profile.name}`, profile.id));
         const chosen = profiles.find(p => p.id === current);
-        this._pinItem.label.text = chosen ? `Abrir sempre em: ${chosen.name}` : 'Abrir sempre em';
+
+        // Com mais de um monitor, também o monitor.
+        const monitors = listMonitors();
+        const monitor = readMonitorRules(this._settings)[id] ?? null;
+        const chosenMonitor = monitors.find(m => m.connector === monitor);
+        if (monitors.length > 1 || monitor) {
+            menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem('Monitor'));
+            const addMonitor = (label, connector) => {
+                const item = menu.addAction(label,
+                    () => writeMonitorRule(this._settings, id, connector));
+                item.setOrnament(connector === monitor
+                    ? PopupMenu.Ornament.CHECK : PopupMenu.Ornament.NONE);
+            };
+            addMonitor('Qualquer monitor', null);
+            monitors.forEach(m => addMonitor(m.label, m.connector));
+            // Escolhido mas desligado agora: continua na lista, para dar
+            // para soltar.
+            if (monitor && !chosenMonitor)
+                addMonitor(`${monitor} (desligado)`, monitor);
+        }
+
+        const parts = [chosen?.name, chosenMonitor?.label.replace(/ \(.*\)$/, '') ??
+            (monitor ? monitor : null)].filter(Boolean);
+        this._pinItem.label.text = parts.length
+            ? `Abrir sempre em: ${parts.join(' · ')}` : 'Abrir sempre em';
     }
 
     // O ícone não é alvo de soltura (isso é com o dock) nem some ao ser

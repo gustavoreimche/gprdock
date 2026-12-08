@@ -4,7 +4,7 @@ import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import {canTile, tileWindows} from './windowTiling.js';
+import {canTile, toggleTile} from './windowTiling.js';
 
 const SHOW_DELAY = 350;     // ms com o cursor parado no ícone
 const HIDE_DELAY = 220;     // ms para ir do ícone até a prévia sem ela sumir
@@ -214,29 +214,29 @@ export class WindowPreview {
     }
 
     _tileButton(windows) {
+        // O St do GNOME 50 não aceita os filhos no construtor.
+        const box = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
+            y_align: Clutter.ActorAlign.CENTER,
+            style_class: 'gprdock-preview-tile-box',
+        });
+        box.add_child(new St.Icon({
+            icon_name: 'view-dual-symbolic',
+            x_align: Clutter.ActorAlign.CENTER,
+        }));
+        box.add_child(new St.Label({
+            text: 'Lado a lado',
+            x_align: Clutter.ActorAlign.CENTER,
+        }));
         const button = new St.Button({
             style_class: 'gprdock-preview-item gprdock-preview-tile',
             can_focus: true,
             accessible_name: 'Abrir lado a lado',
-            child: new St.BoxLayout({
-                orientation: Clutter.Orientation.VERTICAL,
-                y_align: Clutter.ActorAlign.CENTER,
-                style_class: 'gprdock-preview-tile-box',
-                children: [
-                    new St.Icon({
-                        icon_name: 'view-dual-symbolic',
-                        x_align: Clutter.ActorAlign.CENTER,
-                    }),
-                    new St.Label({
-                        text: 'Lado a lado',
-                        x_align: Clutter.ActorAlign.CENTER,
-                    }),
-                ],
-            }),
+            child: box,
         });
         button.connect('clicked', () => {
             this.hide();
-            tileWindows(windows);
+            toggleTile(windows);
         });
         return button;
     }

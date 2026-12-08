@@ -5,7 +5,7 @@ import {InjectionManager} from 'resource:///org/gnome/shell/extensions/extension
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as Workspace from 'resource:///org/gnome/shell/ui/workspace.js';
 import * as WorkspaceThumbnail from 'resource:///org/gnome/shell/ui/workspaceThumbnail.js';
-import {canTile, tileWindows} from './windowTiling.js';
+import {canTile, toggleTile} from './windowTiling.js';
 
 const BUTTON_GAP = 16;      // px lógicos entre o botão e o dock
 
@@ -70,24 +70,22 @@ export class AppSpread {
             return;
         }
         if (!this._button) {
+            // O St do GNOME 50 não aceita os filhos no construtor.
+            const box = new St.BoxLayout({style_class: 'gprdock-spread-tile-box'});
+            box.add_child(new St.Icon({icon_name: 'view-dual-symbolic'}));
+            box.add_child(new St.Label({
+                text: 'Abrir lado a lado',
+                y_align: Clutter.ActorAlign.CENTER,
+            }));
             this._button = new St.Button({
                 style_class: 'gprdock-spread-tile',
                 can_focus: true,
-                child: new St.BoxLayout({
-                    style_class: 'gprdock-spread-tile-box',
-                    children: [
-                        new St.Icon({icon_name: 'view-dual-symbolic'}),
-                        new St.Label({
-                            text: 'Abrir lado a lado',
-                            y_align: Clutter.ActorAlign.CENTER,
-                        }),
-                    ],
-                }),
+                child: box,
             });
             this._button.connect('clicked', () => {
                 const windows = this._windows;
                 Main.overview.hide();
-                tileWindows(windows);
+                toggleTile(windows);
             });
             Main.layoutManager.addTopChrome(this._button);
         }

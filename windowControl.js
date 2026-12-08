@@ -2,7 +2,7 @@ import Gio from 'gi://Gio';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 
-import {MAX_TILED_ANY, tileWindows} from './windowTiling.js';
+import {MAX_TILED_ANY, toggleTile} from './windowTiling.js';
 
 // Janelas que não são apps: sobreposições que o OpenLogi abre como janela
 // comum porque o GNOME não oferece camada própria (layer-shell).
@@ -34,8 +34,9 @@ const INTERFACE = `<node>
 //   continua funcionando no anel, que não lê teclado.
 //
 // - Tile(scope) pelo D-Bus, para um slot "rodar comando": põe lado a lado,
-//   no monitor da janela em foco, as janelas do app dela ('app') ou todas as
-//   da área de trabalho ali ('monitor'). Devolve quantas arrumou.
+//   no monitor em que está o cursor, as janelas do app em foco ('app') ou
+//   todas as da área de trabalho naquele monitor ('monitor'). Se já estão
+//   arrumadas, voltam a como estavam. Devolve quantas mexeu.
 //
 //   gdbus call --session --dest org.gnome.Shell \
 //     --object-path /io/github/gustavoreimche/gprdock/Windows \
@@ -87,24 +88,36 @@ export class WindowControl {
 
     Tile(scope) {
         const focused = this.focused;
-        if (!focused)
-            return 0;
-        const monitor = focused.get_monitor();
+        // O monitor em que está o cursor: o anel abre onde o mouse está, e é
+        // ali que se quer arrumar, seja no ultrawide ou no do notebook.
+        const monitor = global.display.get_current_monitor();
         const workspace = global.workspace_manager.get_active_workspace();
         const tracker = Shell.WindowTracker.get_default();
-        const app = tracker.get_window_app(focused);
-        const windows = global.display.list_all_windows()
+        const app = focused ? tracker.get_window_app(focused) : null;
+        const all = global.display.list_all_windows()
             .filter(w => w.get_window_type() === Meta.WindowType.NORMAL &&
-                !w.skip_taskbar && !isOverlay(w) &&
-                w.located_on_workspace(workspace) && w.get_monitor() === monitor)
-            .filter(w => scope === 'app' ? tracker.get_window_app(w) === app : !w.minimized)
-            .sort((a, b) => a.get_stable_sequence() - b.get_stable_sequence())
-            .slice(0, MAX_TILED_ANY);
+                !w.skip_taskbar && !isOverlay(w) && w.located_on_workspace(workspace))
+            .sort((a, b) => a.get_stable_sequence() - b.get_stable_sequence());
+        let windows;
+        if (scope === 'app') {
+            if (!app)
+                return 0;
+            // As do app neste monitor; se aqui não houver duas, todas as do
+            // app vêm para cá.
+            const mine = all.filter(w => tracker.get_window_app(w) === app);
+            const here = mine.filter(w => w.get_monitor() === monitor);
+            windows = here.length >= 2 ? here : mine;
+        } else {
+            windows = all.filter(w => !w.minimized && w.get_monitor() === monitor);
+        }
+        windows = windows.slice(0, MAX_TILED_ANY);
         if (windows.length < 2)
             return 0;
-        tileWindows(windows, monitor);
-        // A que estava em foco termina em foco.
-        focused.activate(global.get_current_time());
+        // Já arrumadas: voltam a como estavam.
+        const done = toggleTile(windows, monitor);
+        // A que estava em foco termina em foco, se entrou na arrumação.
+        if (done && focused && windows.includes(focused))
+            focused.activate(global.get_current_time());
         return windows.length;
     }
 
