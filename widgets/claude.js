@@ -119,13 +119,24 @@ class ClaudeWidget extends Widget {
         const percent = Math.round(session?.utilization ?? 0);
         const weekPercent = Math.round(week?.utilization ?? 0);
 
-        this.display({
-            ring: percent / 100,
-            ringText: `${percent}%`,
-            caption: `${this._name} · 5h`,
-            value: `semana ${weekPercent}%`,
-        });
-        if (percent >= HIGH_USAGE)
+        // Planos sem a janela de 5h (five_hour nulo) têm só o limite semanal:
+        // aí o anel mostra a semana e o texto, quando ela zera.
+        if (session) {
+            this.display({
+                ring: percent / 100,
+                ringText: `${percent}%`,
+                caption: `${this._name} · 5h`,
+                value: `semana ${weekPercent}%`,
+            });
+        } else {
+            this.display({
+                ring: weekPercent / 100,
+                ringText: `${weekPercent}%`,
+                caption: `${this._name} · semana`,
+                value: week ? formatReset(week.resets_at).replace(/^ · /, '') || '—' : '—',
+            });
+        }
+        if (Math.max(session ? percent : 0, weekPercent) >= HIGH_USAGE)
             this.add_style_class_name('gprdock-claude-high');
         else
             this.remove_style_class_name('gprdock-claude-high');
@@ -135,6 +146,12 @@ class ClaudeWidget extends Widget {
             lines.push([`Sessão (5h): ${percent}%${formatReset(session.resets_at)}`]);
         if (week)
             lines.push([`Semana: ${weekPercent}%${formatReset(week.resets_at)}`]);
+        // Limites semanais por modelo (ex.: Fable), quando estão valendo.
+        for (const limit of usage.limits ?? []) {
+            const model = limit.scope?.model?.display_name;
+            if (limit.kind === 'weekly_scoped' && limit.is_active && model)
+                lines.push([`${model} (semana): ${Math.round(limit.percent ?? 0)}%${formatReset(limit.resets_at)}`]);
+        }
         if (notice)
             lines.push([notice]);
         this.setPanelLines(lines);

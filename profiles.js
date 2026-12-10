@@ -56,7 +56,7 @@ export const WIDGET_INFO = [
     ['docker', 'Docker', 'square', 'Contêineres rodando; iniciar, parar e reiniciar pelo painel.'],
     ['git', 'GitHub e GitLab', 'square', 'Revisões pendentes, seus PRs/MRs abertos e seus pipelines, de várias contas.'],
     ['claudecode', 'Claude Code', 'wide', 'Sessões do Claude Code no terminal: trabalhando ou esperando por você.'],
-    ['claude', 'Uso do Claude', 'square', 'Quanto do plano já foi e quando zera.'],
+    ['claude', 'Uso do Claude', 'square', 'Quanto do plano já foi e quando zera: janela de 5h e semana, ou só a semana.'],
     ['jarvis', 'Jarvis', 'wide', 'Estado do assistente; clique direito faz ouvir.'],
     ['mascot', 'Mascote', 'square', 'Gato, cachorro, coelho ou passarinho: segue o cursor, dorme, sua, faz festa e passeia pelo dock.'],
     ['engine', 'Wallpaper vivo', 'wide', 'O wallpaper do GprEngine: pausar, trocar e abrir a galeria.'],
