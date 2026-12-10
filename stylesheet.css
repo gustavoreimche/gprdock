@@ -138,6 +138,26 @@
     max-width: 170px;
 }
 
+/* Os de texto curto (hora, contagem, porcentagem) têm uma largura fixa menor. */
+.gprdock-w-clock .gprdock-tile-text,
+.gprdock-w-worldclock .gprdock-tile-text,
+.gprdock-w-battery .gprdock-tile-text,
+.gprdock-w-storage .gprdock-tile-text,
+.gprdock-w-network .gprdock-tile-text,
+.gprdock-w-pomodoro .gprdock-tile-text,
+.gprdock-w-timer .gprdock-tile-text,
+.gprdock-w-stopwatch .gprdock-tile-text,
+.gprdock-w-countdown .gprdock-tile-text,
+.gprdock-w-timeprogress .gprdock-tile-text,
+.gprdock-w-water .gprdock-tile-text,
+.gprdock-w-mic .gprdock-tile-text,
+.gprdock-w-focus .gprdock-tile-text,
+.gprdock-w-voicememo .gprdock-tile-text,
+.gprdock-w-claude .gprdock-tile-text {
+    width: 125px;
+    max-width: 125px;
+}
+
 .gprdock-tile-caption {
     font-size: 9px;
     font-weight: bold;
