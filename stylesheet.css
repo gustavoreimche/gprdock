@@ -131,8 +131,11 @@
     icon-size: 24px;
 }
 
+/* Largura fixa: o widget largo não muda de tamanho com o texto (o que
+   passar ganha reticências), para o dock não se mexer quando o estado muda. */
 .gprdock-tile-text {
-    max-width: 230px;
+    width: 170px;
+    max-width: 170px;
 }
 
 .gprdock-tile-caption {
