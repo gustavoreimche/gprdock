@@ -7,6 +7,8 @@ import {Dock} from './dock.js';
 import {LinkBridge} from './linkBridge.js';
 import {Profiles} from './profiles.js';
 import {WindowControl} from './windowControl.js';
+import {WindowCorners} from './windowCorners.js';
+import {WindowMemory} from './windowMemory.js';
 import {WorkspaceSync} from './workspaces.js';
 
 // O dock em si. Quem cria e destrói isto é o extension.js, que só carrega o
@@ -30,6 +32,8 @@ export class GprDock {
         this._links = new LinkBridge(this._appWorkspaces);
         this._windowControl = new WindowControl();
         this._appMonitors = new AppMonitors(this._settings);
+        this._windowMemory = new WindowMemory();
+        this._windowCorners = new WindowCorners();
 
         this._settings.connectObject('changed::bind-workspaces',
             () => this._syncWorkspaceBinding(), this);
@@ -79,6 +83,10 @@ export class GprDock {
         this._windowControl = null;
         this._appMonitors?.destroy();
         this._appMonitors = null;
+        this._windowMemory?.destroy();
+        this._windowMemory = null;
+        this._windowCorners?.destroy();
+        this._windowCorners = null;
         this._appWorkspaces?.destroy();
         this._appWorkspaces = null;
         this._docks?.forEach(dock => dock.destroy());

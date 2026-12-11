@@ -57,6 +57,10 @@ function duration(seconds) {
 // enquanto fica aberto. Clique esquerdo: o monitor do sistema.
 export const ActivityWidget = registerClass(
 class ActivityWidget extends Widget {
+    get appIds() {
+        return MONITOR_APPS;
+    }
+
     onMiddleClick() {
         return this.launchApp(...MONITOR_APPS);
     }

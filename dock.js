@@ -674,7 +674,15 @@ export class Dock {
             } else if (entry.app) {
                 const id = entry.app.get_id();
                 usedApps.add(id);
-                actor = this._appItems.get(id) ?? this._createAppItem(entry.app);
+                actor = this._appItems.get(id);
+                // Atalho alterado no disco: o GNOME cria outro objeto para o
+                // app, e o ícone preso ao antigo não vê mais as janelas.
+                if (actor && actor.appIcon.app !== entry.app) {
+                    actor.destroy();
+                    this._appItems.delete(id);
+                    actor = null;
+                }
+                actor ??= this._createAppItem(entry.app);
             } else {
                 actor = this._widgets.get(entry.widget) ?? this._createWidget(entry.widget);
             }
@@ -900,6 +908,27 @@ export class Dock {
             Math.round(this._container.y - this._flash.height));
         this._flash.remove_all_transitions();
         this._flash.opacity = 255;
+        // O indicador de áreas do GNOME aparece no mesmo lugar, logo depois:
+        // o nome sobe para cima dele.
+        if (this._liftId)
+            GLib.source_remove(this._liftId);
+        this._liftId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 40, () => {
+            this._liftId = 0;
+            const list = Main.wm._workspaceSwitcherPopup?._list;
+            if (!list?.mapped)
+                return GLib.SOURCE_REMOVE;
+            const [, top] = list.get_transformed_position();
+            const above = Math.round(top - this._flash.height - 6);
+            if (above < this._flash.y && above > monitor.y)
+                this._flash.y = above;
+            return GLib.SOURCE_REMOVE;
+        });
+        this._flash.disconnectObject(this);
+        this._flash.connectObject('destroy', () => {
+            if (this._liftId)
+                GLib.source_remove(this._liftId);
+            this._liftId = 0;
+        }, this);
 
         if (this._settleId)
             GLib.source_remove(this._settleId);

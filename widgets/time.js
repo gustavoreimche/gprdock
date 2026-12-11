@@ -20,6 +20,10 @@ function clockText(seconds) {
 
 export const ClockWidget = registerClass(
 class ClockWidget extends Widget {
+    get appIds() {
+        return ['org.gnome.clocks.desktop'];
+    }
+
     onMiddleClick() {
         return this.launchApp('org.gnome.clocks.desktop');
     }
@@ -131,6 +135,10 @@ class CountdownWidget extends Widget {
 // Clique direito inicia ou pausa; clique do meio zera.
 export const StopwatchWidget = registerClass(
 class StopwatchWidget extends Widget {
+    get appIds() {
+        return ['org.gnome.clocks.desktop'];
+    }
+
     onMiddleClick() {
         return this.launchApp('org.gnome.clocks.desktop');
     }
@@ -183,6 +191,10 @@ class StopwatchWidget extends Widget {
 // ou pausa; clique do meio zera.
 export const TimerWidget = registerClass(
 class TimerWidget extends Widget {
+    get appIds() {
+        return ['org.gnome.clocks.desktop'];
+    }
+
     onMiddleClick() {
         return this.launchApp('org.gnome.clocks.desktop');
     }

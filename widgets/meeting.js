@@ -63,6 +63,10 @@ class MeetingWidget extends Widget {
             .find(app => app && /\bteams\b/i.test(app.get_name())) ?? null;
     }
 
+    get appIds() {
+        return [this._teams()?.get_id()].filter(Boolean);
+    }
+
     onMiddleClick() {
         const teams = this._teams();
         if (teams) {

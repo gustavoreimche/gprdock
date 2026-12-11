@@ -205,6 +205,10 @@ function usage(path, cancellable) {
 // sistema e os discos removíveis montados.
 export const StorageWidget = registerClass(
 class StorageWidget extends Widget {
+    get appIds() {
+        return ['org.gnome.baobab.desktop'];
+    }
+
     onMiddleClick() {
         return this.launchApp('org.gnome.baobab.desktop', 'org.gnome.Nautilus.desktop');
     }
@@ -288,6 +292,10 @@ const zoneName = id => id.split('/').at(-1).replaceAll('_', ' ');
 // "Região/Cidade" (o nome que o sistema usa: Europe/Lisbon, Asia/Tokyo...).
 export const WorldClockWidget = registerClass(
 class WorldClockWidget extends Widget {
+    get appIds() {
+        return ['org.gnome.clocks.desktop'];
+    }
+
     onMiddleClick() {
         return this.launchApp('org.gnome.clocks.desktop');
     }

@@ -912,7 +912,8 @@
     color: #f2f2f5;
 }
 
-.gprdock-theme-vidro .gprdock-widget:hover {
+.gprdock-theme-vidro .gprdock-widget:hover,
+.gprdock-theme-vidro .gprdock-widget.gprdock-widget-open {
     background-color: rgba(255, 255, 255, 0.15);
 }
 
@@ -1004,7 +1005,8 @@
     color: #2b2824;
 }
 
-.gprdock-theme-papel .gprdock-widget:hover {
+.gprdock-theme-papel .gprdock-widget:hover,
+.gprdock-theme-papel .gprdock-widget.gprdock-widget-open {
     background-color: #ffffff;
 }
 
@@ -1096,7 +1098,8 @@
     color: #e8fbff;
 }
 
-.gprdock-theme-neon .gprdock-widget:hover {
+.gprdock-theme-neon .gprdock-widget:hover,
+.gprdock-theme-neon .gprdock-widget.gprdock-widget-open {
     background-color: rgba(255, 43, 214, 0.16);
     border-color: #ff2bd6;
 }
@@ -1209,7 +1212,8 @@
     icon-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
-.gprdock-theme-floating .gprdock-widget:hover {
+.gprdock-theme-floating .gprdock-widget:hover,
+.gprdock-theme-floating .gprdock-widget.gprdock-widget-open {
     background-gradient-start: rgba(70, 70, 70, 0.36);
     background-gradient-end: rgba(20, 20, 20, 0.5);
     border-color: rgba(255, 255, 255, 0.34);
@@ -1304,7 +1308,8 @@
     color: #eceff4;
 }
 
-.gprdock-theme-nord .gprdock-widget:hover {
+.gprdock-theme-nord .gprdock-widget:hover,
+.gprdock-theme-nord .gprdock-widget.gprdock-widget-open {
     background-color: rgba(136, 192, 208, 0.2);
 }
 
@@ -1380,7 +1385,8 @@
     color: #f8f8f2;
 }
 
-.gprdock-theme-dracula .gprdock-widget:hover {
+.gprdock-theme-dracula .gprdock-widget:hover,
+.gprdock-theme-dracula .gprdock-widget.gprdock-widget-open {
     background-color: rgba(189, 147, 249, 0.22);
 }
 
@@ -1456,7 +1462,8 @@
     color: #fff1e6;
 }
 
-.gprdock-theme-poente .gprdock-widget:hover {
+.gprdock-theme-poente .gprdock-widget:hover,
+.gprdock-theme-poente .gprdock-widget.gprdock-widget-open {
     background-color: rgba(255, 159, 90, 0.2);
 }
 
@@ -1532,7 +1539,8 @@
     color: #e6e6e6;
 }
 
-.gprdock-theme-grafite .gprdock-widget:hover {
+.gprdock-theme-grafite .gprdock-widget:hover,
+.gprdock-theme-grafite .gprdock-widget.gprdock-widget-open {
     background-color: rgba(255, 255, 255, 0.09);
 }
 
@@ -1608,7 +1616,8 @@
     color: #1c2b24;
 }
 
-.gprdock-theme-menta .gprdock-widget:hover {
+.gprdock-theme-menta .gprdock-widget:hover,
+.gprdock-theme-menta .gprdock-widget.gprdock-widget-open {
     background-color: rgba(31, 157, 107, 0.16);
 }
 
@@ -1660,7 +1669,8 @@
     background-gradient-end: rgba(255, 255, 255, 0.05);
 }
 
-.gprdock-theme-vidro .gprdock-widget:hover {
+.gprdock-theme-vidro .gprdock-widget:hover,
+.gprdock-theme-vidro .gprdock-widget.gprdock-widget-open {
     background-gradient-start: rgba(255, 255, 255, 0.2);
     background-gradient-end: rgba(255, 255, 255, 0.1);
 }
@@ -1671,7 +1681,8 @@
     background-gradient-end: rgba(216, 222, 233, 0.04);
 }
 
-.gprdock-theme-nord .gprdock-widget:hover {
+.gprdock-theme-nord .gprdock-widget:hover,
+.gprdock-theme-nord .gprdock-widget.gprdock-widget-open {
     background-gradient-start: rgba(216, 222, 233, 0.18);
     background-gradient-end: rgba(216, 222, 233, 0.08);
 }
@@ -1682,7 +1693,8 @@
     background-gradient-end: rgba(248, 248, 242, 0.03);
 }
 
-.gprdock-theme-dracula .gprdock-widget:hover {
+.gprdock-theme-dracula .gprdock-widget:hover,
+.gprdock-theme-dracula .gprdock-widget.gprdock-widget-open {
     background-gradient-start: rgba(189, 147, 249, 0.22);
     background-gradient-end: rgba(189, 147, 249, 0.08);
 }
@@ -1693,7 +1705,8 @@
     background-gradient-end: rgba(255, 241, 230, 0.04);
 }
 
-.gprdock-theme-poente .gprdock-widget:hover {
+.gprdock-theme-poente .gprdock-widget:hover,
+.gprdock-theme-poente .gprdock-widget.gprdock-widget-open {
     background-gradient-start: rgba(255, 159, 90, 0.22);
     background-gradient-end: rgba(255, 159, 90, 0.08);
 }
@@ -1704,7 +1717,8 @@
     background-gradient-end: rgba(255, 43, 214, 0.06);
 }
 
-.gprdock-theme-neon .gprdock-widget:hover {
+.gprdock-theme-neon .gprdock-widget:hover,
+.gprdock-theme-neon .gprdock-widget.gprdock-widget-open {
     background-gradient-start: rgba(0, 229, 255, 0.16);
     background-gradient-end: rgba(255, 43, 214, 0.14);
 }
@@ -1715,7 +1729,8 @@
     background-gradient-end: rgba(255, 255, 255, 0.02);
 }
 
-.gprdock-theme-grafite .gprdock-widget:hover {
+.gprdock-theme-grafite .gprdock-widget:hover,
+.gprdock-theme-grafite .gprdock-widget.gprdock-widget-open {
     background-gradient-start: rgba(255, 255, 255, 0.12);
     background-gradient-end: rgba(255, 255, 255, 0.05);
 }
@@ -1726,7 +1741,8 @@
     background-gradient-end: #f6f1e6;
 }
 
-.gprdock-theme-papel .gprdock-widget:hover {
+.gprdock-theme-papel .gprdock-widget:hover,
+.gprdock-theme-papel .gprdock-widget.gprdock-widget-open {
     background-gradient-start: #ffffff;
     background-gradient-end: #fbf6ec;
 }
@@ -1737,7 +1753,8 @@
     background-gradient-end: rgba(28, 43, 36, 0.05);
 }
 
-.gprdock-theme-menta .gprdock-widget:hover {
+.gprdock-theme-menta .gprdock-widget:hover,
+.gprdock-theme-menta .gprdock-widget.gprdock-widget-open {
     background-gradient-start: rgba(255, 255, 255, 0.8);
     background-gradient-end: rgba(28, 43, 36, 0.02);
 }

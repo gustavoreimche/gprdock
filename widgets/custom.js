@@ -72,6 +72,14 @@ class CustomWidget extends Widget {
         return box;
     }
 
+    get windowClasses() {
+        return this._hostInfo?.wmClasses ?? [];
+    }
+
+    get sharedApp() {
+        return this._hostInfo?.manifest.shared === true;
+    }
+
     get title() {
         return this._hostInfo?.name ?? 'Widget personalizado';
     }

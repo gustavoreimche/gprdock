@@ -89,6 +89,13 @@ class Widget extends St.Button {
         });
         this.connect('destroy', () => this._cleanup());
 
+        // Destaque no fundo enquanto o app que o widget abre está aberto.
+        this._openId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 1, () => {
+            this._syncOpen();
+            return GLib.SOURCE_CONTINUE;
+        });
+        this.connect('destroy', () => GLib.source_remove(this._openId));
+
         this.setup();
     }
 
@@ -143,6 +150,38 @@ class Widget extends St.Button {
         this.set_child(wrap);
         this.refresh();
         this._syncPulse();
+    }
+
+    // O que este widget abre: ids de .desktop e classes de janela.
+    get appIds() {
+        return [];
+    }
+
+    get windowClasses() {
+        return [];
+    }
+
+    // Um app só para todas as áreas: aberto em qualquer uma conta.
+    get sharedApp() {
+        return false;
+    }
+
+    _syncOpen() {
+        const appSystem = Shell.AppSystem.get_default();
+        const classes = this.windowClasses.map(name => name.toLowerCase());
+        const windows = this.appIds
+            .flatMap(id => appSystem.lookup_app(id)?.get_windows() ?? []);
+        if (classes.length) {
+            windows.push(...global.display.list_all_windows()
+                .filter(w => classes.includes(w.get_wm_class()?.toLowerCase())));
+        }
+        const here = global.workspace_manager.get_active_workspace();
+        const open = windows.some(w => !w.skip_taskbar &&
+            (this.sharedApp || w.located_on_workspace(here)));
+        if (open)
+            this.add_style_class_name('gprdock-widget-open');
+        else
+            this.remove_style_class_name('gprdock-widget-open');
     }
 
     _onHover() {

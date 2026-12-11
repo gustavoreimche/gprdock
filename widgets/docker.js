@@ -40,6 +40,10 @@ function docker(args, cancellable) {
 // projeto do Compose, com iniciar, parar e reiniciar.
 export const DockerWidget = registerClass(
 class DockerWidget extends Widget {
+    get appIds() {
+        return ['docker-desktop.desktop'];
+    }
+
     onMiddleClick() {
         return this.launchApp('docker-desktop.desktop');
     }

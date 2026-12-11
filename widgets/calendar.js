@@ -14,6 +14,10 @@ const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'jul
 
 export const CalendarWidget = registerClass(
 class CalendarWidget extends Widget {
+    get appIds() {
+        return ['org.gnome.Calendar.desktop'];
+    }
+
     onMiddleClick() {
         return this.launchApp('org.gnome.Calendar.desktop');
     }
